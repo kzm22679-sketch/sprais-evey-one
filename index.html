@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>تطبيق الخطوات - هدية حسب الجنس</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(145deg, #eef2f7 0%, #d4dee8 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 750px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3);
+      padding: 1.8rem 2rem 2rem;
+    }
+    h1 {
+      font-size: 1.8rem;
+      color: #1e2f4e;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      border-right: 4px solid #2c7da0;
+      padding-right: 1rem;
+    }
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .step {
+      flex: 1;
+      background: #e9edf2;
+      border: none;
+      padding: 0.7rem 0;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 60px;
+      color: #5a6874;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .step.active {
+      background: #2c7da0;
+      color: white;
+      box-shadow: 0 4px 12px rgba(44,125,160,0.3);
+    }
+    .step.completed {
+      background: #2a9d8f;
+      color: white;
+    }
+    .step:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .page {
+      animation: fade 0.25s ease;
+    }
+    .hidden {
+      display: none;
+    }
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    h2 {
+      color: #1e2f4e;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    p {
+      color: #4a5b6e;
+      margin-bottom: 1.2rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 1rem 0 0.3rem 0;
+      color: #1e4663;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: 2px solid #cfdfed;
+      border-radius: 1.2rem;
+      font-size: 1rem;
+      transition: 0.2s;
+      background: #fefefe;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2c7da0;
+      box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+    }
+    .error-msg {
+      color: #e76f51;
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+      display: block;
+    }
+    .field-error {
+      border-color: #e76f51 !important;
+      background-color: #fff8f5;
+    }
+    .summary-card {
+      background: #f0f6fa;
+      border-radius: 1.2rem;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-right: 5px solid #2c7da0;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+    button, .next, .back {
+      background: #eef2f7;
+      border: none;
+      padding: 0.75rem 1.6rem;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #1e2f4e;
+    }
+    .next {
+      background: #2c7da0;
+      color: white;
+      box-shadow: 0 4px 8px rgba(44,125,160,0.2);
+    }
+    .next:hover {
+      background: #1f5e7e;
+      transform: translateY(-1px);
+    }
+    .back:hover {
+      background: #dee5ed;
+    }
+    .video-container {
+      margin: 1rem 0;
+      border-radius: 1.2rem;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    iframe {
+      width: 100%;
+      border-radius: 1rem;
+      aspect-ratio: 16 / 9;
+    }
+    .gift-message {
+      background: #fef7e0;
+      padding: 1rem;
+      border-radius: 1.5rem;
+      text-align: center;
+      margin: 1rem 0;
+      border-right: 4px solid #f4a261;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #b45f06;
+    }
+    .video-label {
+      margin-top: 1rem;
+      font-weight: bold;
+      color: #1e4663;
+    }
+    .radio-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: normal;
+      margin: 0;
+    }
+    .radio-group input {
+      width: auto;
+      margin: 0;
+      transform: scale(1.1);
+    }
+    .gift-image {
+      margin: 1rem 0;
+      text-align: center;
+    }
+    .gift-image img {
+      max-width: 100%;
+      border-radius: 1.2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      border: 2px solid #cfe3ef;
+      background: #f8fafc;
+      padding: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>✨ انته مميز ✨</h1>
+  <div class="steps">
+    <button class="step active" data-step="1">1</button>
+    <button class="step" data-step="2" disabled>2</button>
+    <button class="step" data-step="3" disabled>3</button>
+    <button class="step" data-step="4" disabled>4 🎁</button>
+  </div>
+
+  <!-- صفحة 1: الاسم + الجنس -->
+  <div class="page" id="page-1">
+    <h2>الصفحة 1</h2>
+    <p>أدخل الاسم الكامل واختر الجنس</p>
+    <label>الاسم الكامل *</label>
+    <input type="text" id="field-name" placeholder="" autocomplete="off">
+    <span class="error-msg" id="error-name"></span>
+    
+    <label>الجنس *</label>
+    <div class="radio-group">
+      <label><input type="radio" name="gender" value="female"> أنثى</label>
+      <label><input type="radio" name="gender" value="male"> ذكر</label>
+    </div>
+    <span class="error-msg" id="error-gender"></span>
+    
+    <div class="buttons">
+      <button class="next" data-next="2">التالي ➡️</button>
+    </div>
+  </div>
+
+  <!-- صفحة 2: تاريخ الميلاد فارغ -->
+  <div class="page hidden" id="page-2">
+    <h2>الصفحة 2</h2>
+    <p>أدخل تاريخ ميلادك (يجب أن يكون عمرك 18 سنة على الأقل)</p>
+    <label>تاريخ الميلاد *</label>
+    <input type="date" id="field-birth" autocomplete="off">
+    <span class="error-msg" id="error-birth"></span>
+    <div class="buttons">
+      <button class="back" data-prev="1">⬅️ السابق</button>
+      <button class="next" data-next="3">التالي ➡️</button>
+    </div>
+  </div>
+
+  <!-- صفحة 3: البرج الفلكي -->
+  <div class="page hidden" id="page-3">
+    <h2>الصفحة 3</h2>
+    <p>اختر برجك الفلكي (لا يمكن تجاوزها بدون اختيار)</p>
+    <label>البرج الفلكي *</label>
+    <select id="field-zodiac" autocomplete="off">
+      <option value="">-- اختر برجك --</option>
+      <option value="الحمل">♈ الحمل</option><option value="الثور">♉ الثور</option>
+      <option value="الجوزاء">♊ الجوزاء</option><option value="السرطان">♋ السرطان</option>
+      <option value="الأسد">♌ الأسد</option><option value="العذراء">♍ العذراء</option>
+      <option value="الميزان">♎ الميزان</option><option value="العقرب">♏ العقرب</option>
+      <option value="القوس">♐ القوس</option><option value="الجدي">♑ الجدي</option>
+      <option value="الدلو">♒ الدلو</option><option value="الحوت">♓ الحوت</option>
+    </select>
+    <span class="error-msg" id="error-zodiac"></span>
+    <div class="buttons">
+      <button class="back" data-prev="2">⬅️ السابق</button>
+      <button class="next" data-next="4">التالي ➡️</button>
+    </div>
+  </div>
+
+  <!-- صفحة 4: الهدية -->
+  <div class="page hidden" id="page-4">
+    <h2>🎉 صفحة الهدية</h2>
+    <p>شكراً لك! أكملت جميع المتطلبات.</p>
+    
+    <div class="summary-card">
+      <p><strong>📌 ملخص بياناتك:</strong></p>
+      <p>الاسم: <span id="summary-name">—</span></p>
+      <p>الجنس: <span id="summary-gender">—</span></p>
+      <p>تاريخ الميلاد: <span id="summary-birth">—</span></p>
+      <p>البرج الفلكي: <span id="summary-zodiac">—</span></p>
+    </div>
+    
+    <div class="gift-message">
+      ✨ أنت من المميزين وهذه هدية لك ✨
+    </div>
+
+    <div id="videoArea">
+      <div class="video-label" id="videoLabel">🎬 هدية الفيديو</div>
+      <div class="video-container">
+        <iframe id="giftVideo" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- صورة للذكور فقط -->
+    <div id="maleImageSection" style="display: none;" class="gift-image">
+      <img id="maleGiftImage" src="" alt="هدية خاصة للذكور">
+    </div>
+    
+    <div class="buttons">
+      <button class="back" data-prev="3">⬅️ السابق</button>
+      <button id="resetBtn">🔄 إعادة تعيين الكل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const pages = {
+    1: document.getElementById('page-1'),
+    2: document.getElementById('page-2'),
+    3: document.getElementById('page-3'),
+    4: document.getElementById('page-4')
+  };
+  const stepBtns = {
+    1: document.querySelector('.step[data-step="1"]'),
+    2: document.querySelector('.step[data-step="2"]'),
+    3: document.querySelector('.step[data-step="3"]'),
+    4: document.querySelector('.step[data-step="4"]')
+  };
+  const nameInput = document.getElementById('field-name');
+  const genderRadios = document.querySelectorAll('input[name="gender"]');
+  const birthInput = document.getElementById('field-birth');
+  const zodiacSelect = document.getElementById('field-zodiac');
+  const errorName = document.getElementById('error-name');
+  const errorGender = document.getElementById('error-gender');
+  const errorBirth = document.getElementById('error-birth');
+  const errorZodiac = document.getElementById('error-zodiac');
+  const giftVideo = document.getElementById('giftVideo');
+  const videoLabel = document.getElementById('videoLabel');
+  
+  const maleImageSection = document.getElementById('maleImageSection');
+  const maleGiftImage = document.getElementById('maleGiftImage');
+  
+  let currentStep = 1;
+
+  // قبول الصيغتين: بالضاد أو بالظاء
+  const SPECIAL_NAMES = ["رقية نزار فاضل", "رقية نزار فاظل"];
+  const SPECIAL_VIDEO_URL = "https://www.youtube.com/embed/uTTsZSjIMxI?modestbranding=1&rel=0";
+  const FEMALE_OTHER_VIDEO_URL = "https://www.youtube.com/embed/AfnqjibkXrU";
+  const MALE_VIDEO_URL = "https://www.youtube.com/embed/aF_7W7gGygY";
+  const MALE_IMAGE_URL = "https://i.pinimg.com/736x/1f/8a/3b/1f8a3bea2b0e3c4d5e6f7a8b9c0d1e2f.jpg";
+
+  function getSelectedGender() {
+    for (let radio of genderRadios) {
+      if (radio.checked) return radio.value;
+    }
+    return null;
+  }
+
+  function isNameValid() {
+    const val = nameInput.value.trim();
+    return val !== '' && val.length >= 3;
+  }
+  function isGenderValid() {
+    return getSelectedGender() !== null;
+  }
+  function isBirthValid() {
+    if (!birthInput.value) return false;
+    const bDate = new Date(birthInput.value);
+    const today = new Date();
+    let age = today.getFullYear() - bDate.getFullYear();
+    const m = today.getMonth() - bDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < bDate.getDate())) age--;
+    return age >= 18;
+  }
+  function isZodiacValid() {
+    return zodiacSelect.value !== '';
+  }
+  
+  function validateNameWithMsg() {
+    const val = nameInput.value.trim();
+    if (val === '') { errorName.innerText = '⚠️ الاسم مطلوب'; nameInput.classList.add('field-error'); return false; }
+    if (val.length < 3) { errorName.innerText = '⚠️ يجب أن يكون 3 أحرف على الأقل'; nameInput.classList.add('field-error'); return false; }
+    errorName.innerText = ''; nameInput.classList.remove('field-error'); return true;
+  }
+  function validateGenderWithMsg() {
+    if (!isGenderValid()) { errorGender.innerText = '⚠️ يرجى اختيار الجنس'; return false; }
+    errorGender.innerText = ''; return true;
+  }
+  function validateBirthWithMsg() {
+    if (!birthInput.value) { errorBirth.innerText = '⚠️ تاريخ الميلاد مطلوب'; birthInput.classList.add('field-error'); return false; }
+    const bDate = new Date(birthInput.value);
+    const today = new Date();
+    let age = today.getFullYear() - bDate.getFullYear();
+    const m = today.getMonth() - bDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < bDate.getDate())) age--;
+    if (age < 18) { errorBirth.innerText = '⚠️ يجب أن يكون عمرك 18 سنة أو أكثر'; birthInput.classList.add('field-error'); return false; }
+    errorBirth.innerText = ''; birthInput.classList.remove('field-error'); return true;
+  }
+  function validateZodiacWithMsg() {
+    if (zodiacSelect.value === '') { errorZodiac.innerText = '⚠️ يرجى اختيار برجك'; zodiacSelect.classList.add('field-error'); return false; }
+    errorZodiac.innerText = ''; zodiacSelect.classList.remove('field-error'); return true;
+  }
+  
+  function updateSummary() {
+    document.getElementById('summary-name').innerText = nameInput.value.trim() || '—';
+    const gender = getSelectedGender();
+    document.getElementById('summary-gender').innerText = gender === 'female' ? 'أنثى' : (gender === 'male' ? 'ذكر' : '—');
+    const birth = birthInput.value;
+    if (birth) document.getElementById('summary-birth').innerText = new Date(birth).toLocaleDateString('ar-EG');
+    else document.getElementById('summary-birth').innerText = '—';
+    document.getElementById('summary-zodiac').innerText = zodiacSelect.value || '—';
+  }
+  
+  function updateStepsStatus() {
+    const nameOk = isNameValid();
+    const genderOk = isGenderValid();
+    const birthOk = isBirthValid();
+    const zodiacOk = isZodiacValid();
+    stepBtns[2].disabled = !(nameOk && genderOk);
+    stepBtns[3].disabled = !(nameOk && genderOk && birthOk);
+    stepBtns[4].disabled = !(nameOk && genderOk && birthOk && zodiacOk);
+    
+    if (nameOk && genderOk) stepBtns[2].classList.add('completed'); else stepBtns[2].classList.remove('completed');
+    if (nameOk && genderOk && birthOk) stepBtns[3].classList.add('completed'); else stepBtns[3].classList.remove('completed');
+    if (nameOk && genderOk && birthOk && zodiacOk) stepBtns[4].classList.add('completed'); else stepBtns[4].classList.remove('completed');
+  }
+  
+  // دالة للتحقق من أن الاسم يطابق أي من الصيغتين الخاصتين
+  function isSpecialName(name) {
+    const trimmed = name.trim();
+    return SPECIAL_NAMES.includes(trimmed);
+  }
+  
+  function updateVideoAndImageDisplay() {
+    const currentName = nameInput.value.trim();
+    const gender = getSelectedGender();
+    let videoUrl = "";
+    let labelText = "";
+    
+    if (isSpecialName(currentName)) {
+      videoUrl = SPECIAL_VIDEO_URL;
+      labelText = "🎬 فيديو هدية خاصة لـ \"" + currentName + "\"";
+      maleImageSection.style.display = "none";
+    } else if (gender === 'female') {
+      videoUrl = FEMALE_OTHER_VIDEO_URL;
+      labelText = "🎬 هدية فيديو للإناث (ما عدا الاسم الخاص)";
+      maleImageSection.style.display = "none";
+    } else if (gender === 'male') {
+      videoUrl = MALE_VIDEO_URL;
+      labelText = "🎬 هدية فيديو للذكور";
+      maleImageSection.style.display = "block";
+      if (maleGiftImage.src !== MALE_IMAGE_URL) {
+        maleGiftImage.src = MALE_IMAGE_URL;
+      }
+    } else {
+      videoUrl = "";
+      labelText = "🎬 يرجى تحديد الجنس أولا";
+      maleImageSection.style.display = "none";
+    }
+    
+    if (videoUrl && giftVideo.src !== videoUrl) {
+      giftVideo.src = videoUrl;
+    } else if (!videoUrl) {
+      giftVideo.src = "";
+    }
+    videoLabel.innerText = labelText;
+  }
+  
+  function goToStep(step) {
+    if (step < 1 || step > 4) return;
+    if (step > currentStep) {
+      let currentPageComplete = false;
+      if (currentStep === 1) {
+        currentPageComplete = validateNameWithMsg() && validateGenderWithMsg();
+      } else if (currentStep === 2) {
+        currentPageComplete = validateBirthWithMsg();
+      } else if (currentStep === 3) {
+        currentPageComplete = validateZodiacWithMsg();
+      }
+      if (!currentPageComplete) return;
+    }
+    if (step === 4) {
+      if (!(isNameValid() && isGenderValid() && isBirthValid() && isZodiacValid())) {
+        alert("⚠️ يجب إكمال البيانات في الصفحات 1 و 2 و 3 أولاً.");
+        return;
+      }
+      updateSummary();
+      updateVideoAndImageDisplay();
+    }
+    for (let i=1; i<=4; i++) pages[i].classList.add('hidden');
+    pages[step].classList.remove('hidden');
+    currentStep = step;
+    for (let i=1; i<=4; i++) {
+      if (i === step) stepBtns[i].classList.add('active');
+      else stepBtns[i].classList.remove('active');
+    }
+    updateStepsStatus();
+  }
+  
+  function attachEvents() {
+    document.querySelectorAll('.next').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextStep = parseInt(btn.getAttribute('data-next'));
+        let canGo = false;
+        if (currentStep === 1) {
+          canGo = validateNameWithMsg() && validateGenderWithMsg();
+        } else if (currentStep === 2) {
+          canGo = validateBirthWithMsg();
+        } else if (currentStep === 3) {
+          canGo = validateZodiacWithMsg();
+        }
+        if (canGo && nextStep) goToStep(nextStep);
+      });
+    });
+    document.querySelectorAll('.back').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prevStep = parseInt(btn.getAttribute('data-prev'));
+        if (prevStep) goToStep(prevStep);
+      });
+    });
+    for (let i=1; i<=4; i++) {
+      stepBtns[i].addEventListener('click', () => {
+        if (stepBtns[i].disabled) return;
+        if (i > currentStep) {
+          let currentOk = false;
+          if (currentStep === 1) currentOk = validateNameWithMsg() && validateGenderWithMsg();
+          else if (currentStep === 2) currentOk = validateBirthWithMsg();
+          else if (currentStep === 3) currentOk = validateZodiacWithMsg();
+          if (!currentOk) return;
+        }
+        goToStep(i);
+      });
+    }
+    const resetBtn = document.getElementById('resetBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm("هل تريد مسح جميع البيانات والعودة للبداية؟")) {
+          nameInput.value = '';
+          for (let radio of genderRadios) radio.checked = false;
+          birthInput.value = '';
+          zodiacSelect.value = '';
+          errorName.innerText = ''; errorGender.innerText = ''; errorBirth.innerText = ''; errorZodiac.innerText = '';
+          nameInput.classList.remove('field-error');
+          birthInput.classList.remove('field-error');
+          zodiacSelect.classList.remove('field-error');
+          giftVideo.src = '';
+          maleImageSection.style.display = 'none';
+          goToStep(1);
+          updateStepsStatus();
+        }
+      });
+    }
+    nameInput.addEventListener('input', () => { 
+      updateStepsStatus(); 
+      if (currentStep === 4) {
+        updateSummary();
+        updateVideoAndImageDisplay();
+      }
+    });
+    genderRadios.forEach(radio => {
+      radio.addEventListener('change', () => {
+        updateStepsStatus();
+        if (currentStep === 4) {
+          updateSummary();
+          updateVideoAndImageDisplay();
+        }
+      });
+    });
+    birthInput.addEventListener('change', () => { updateStepsStatus(); if (currentStep === 4) updateSummary(); });
+    zodiacSelect.addEventListener('change', () => { updateStepsStatus(); if (currentStep === 4) updateSummary(); });
+  }
+  
+  function init() {
+    goToStep(1);
+    attachEvents();
+    updateStepsStatus();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
